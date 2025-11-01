@@ -1,0 +1,40 @@
+#version: '3.8'
+name: xdebug_reproducer
+
+x-default: &default
+    tmpfs: /tmp
+    restart: unless-stopped
+    logging:
+        driver: local   # or json
+        options: { max-size: "5m", max-file: "3" }
+
+services:
+    php: &php
+        <<: *default
+        container_name: ${PROJECT_NAME}_php
+        image: ${PROJECT_NAME}_php:latest
+        build:
+            context: docker/build/php
+            target: app_php_dev
+            args:
+                UID: ${UID}
+                GID: ${GID}
+                PHP_MOD_ENABLED: "${XDEBUG_BUILD_ARG-}"
+        tmpfs:
+            - /tmp
+        volumes:
+            - ./php:/app/php
+            # Uncomment if you want to play with ini config without docker build after every change (just do restart)
+            - ./docker/build/php/ini/app.dev.ini:/usr/local/etc/php/conf.d/app.dev.ini:ro
+            - composer_data:/home/www-data/.composer:rw
+        environment:
+            # See https://xdebug.org/docs/all_settings#mode
+            XDEBUG_MODE: "${XDEBUG_MODE:-off}"
+            XDEBUG_SESSION: "${XDEBUG_SESSION:-}"
+            PHP_IDE_CONFIG: "${PHP_IDE_CONFIG:-}"
+        extra_hosts:
+            # Ensure that host.docker.internal is correctly defined on Linux
+            - host.docker.internal:host-gateway
+
+volumes:
+    composer_data:

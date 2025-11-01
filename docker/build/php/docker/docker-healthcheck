@@ -1,0 +1,13 @@
+#!/bin/sh
+
+set -e
+
+# the /ping path configured in ping-for-docker.conf
+if [ "$(env -i REQUEST_METHOD=GET SCRIPT_NAME=/ping SCRIPT_FILENAME=/ping cgi-fcgi -bind -connect localhost:9000 | tail -1)" = "ok" ]; then
+	exit 0
+fi
+
+exit 1
+
+# to test controller output:
+#env -i REQUEST_METHOD=GET REQUEST_URI=/healthcheck SCRIPT_FILENAME=/app/php/public/index.php/healthcheck cgi-fcgi -bind -connect localhost:9000

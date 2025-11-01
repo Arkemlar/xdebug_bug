@@ -1,0 +1,33 @@
+#!/bin/sh
+
+# set -e => e - Exit immediately if a command exits with a non-zero status
+set -e
+
+APP_ENV=${APP_ENV:=prod}
+case "$APP_ENV" in
+   prod|dev|test) ;;
+   *) >&2 echo env "APP_ENV" must be in \"prod, dev, test\" && exit 1;;
+esac
+export APP_ENV
+
+APP_DEBUG=${APP_DEBUG:=0}
+case "$APP_DEBUG" in
+   0|1) ;;
+   *) >&2 echo env "APP_DEBUG" must be in \"1, 0\" && exit 1;;
+esac
+export APP_DEBUG
+
+MIGRATIONS=${MIGRATIONS:=false}
+if [ "$MIGRATIONS" = "true" ]; then
+    console doctrine:migrations:migrate --no-interaction --allow-no-migration --all-or-nothing
+fi
+
+chown -R :www-data var
+chmod -R g+rws var
+
+# first arg is `-f` or `--some-option` ( ${1#-} returns $1 without leading dash if there was one )
+if [ "${1#-}" != "$1" ]; then
+	set -- php-fpm "$@"
+fi
+
+exec "$@"

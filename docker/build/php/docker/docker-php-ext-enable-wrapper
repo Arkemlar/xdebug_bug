@@ -1,0 +1,8 @@
+#!/bin/sh
+
+if [ ! -z "$PHP_MOD_ENABLED" ]; then
+    echo "Activating PHP modules: $PHP_MOD_ENABLED... "
+    docker-php-ext-enable $PHP_MOD_ENABLED >> /tmp/mod.log 2>&1
+    [ $(grep -c error /tmp/mod.log) -ne 0 ] && echo FAILED && echo "Available modules: $PHP_MOD_AVAILABLE" && cat /tmp/mod.log && exit 2 || echo OK
+    rm -f /tmp/mod.log
+fi

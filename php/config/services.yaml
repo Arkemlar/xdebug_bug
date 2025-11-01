@@ -1,0 +1,18 @@
+parameters:
+    default_locale: !php/const App\Defaults::LOCALE
+    default_timezone: !php/const App\Defaults::TIMEZONE
+    default_datetime_format: !php/const App\Defaults::DATETIME_FORMAT
+
+services:
+    # default configuration for services in *this* file
+    _defaults:
+        autowire: true      # Automatically injects dependencies in your services.
+        autoconfigure: true # Automatically registers your services as commands, event subscribers, etc.
+
+    App\:
+        resource: '../src/'
+        exclude:
+            - '../src/DependencyInjection/'
+            - '../src/Entity/'
+            - '../src/Kernel.php'
+            - '../src/Context/FileStorage/'
